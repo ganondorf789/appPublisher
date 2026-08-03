@@ -33,15 +33,17 @@ data class HWAppInfoResp(
         @Json(name = "releaseState")
         val releaseState: Int,
         @Json(name = "versionCode")
-        val versionCode: Long,
+        val versionCode: Long? = null,
         @Json(name = "versionNumber")
-        val versionNumber: String,
+        val versionNumber: String? = null,
         /**
          *
          * 在架版本版本号
          */
+        @Json(name = "onShelfVersionCode")
+        val onShelfVersionCode: Long? = null,
         @Json(name = "onShelfVersionNumber")
-        val onShelfVersionNumber: String,
+        val onShelfVersionNumber: String? = null,
     ) {
         fun toAppState(): MarketInfo {
             val reviewState = when (releaseState) {
@@ -50,9 +52,17 @@ data class HWAppInfoResp(
                 8 -> ReviewState.Rejected
                 else -> ReviewState.Unknown
             }
+            val latestVersionCode = versionCode ?: onShelfVersionCode
+            val latestVersionNumber = versionNumber?.takeIf(String::isNotBlank)
+                ?: onShelfVersionNumber?.takeIf(String::isNotBlank)
+            val latestVersion = if (latestVersionCode != null && latestVersionNumber != null) {
+                MarketInfo.Version(latestVersionCode, latestVersionNumber)
+            } else {
+                null
+            }
             return MarketInfo(
                 reviewState = reviewState,
-                lastVersion = MarketInfo.Version(versionCode, versionNumber)
+                lastVersion = latestVersion
             )
         }
     }
