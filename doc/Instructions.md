@@ -27,11 +27,13 @@
 **操作说明**：
 1. 打开网页：
 https://developer.huawei.com/consumer/cn/service/josp/agc/index.html#/myApp
-2. 点击顶部的“全部服务”
-3. 找到“开发工具”中的“Connect API”
-4. 点击创建
-5. 名称任意填写，项目不要选，使用默认N/A即可，角色选择“APP管理员”
-6. 复制“客户端ID”和“密钥” 到“小篆传包”APP中
+2. 点击“用户与访问” > “API密钥” > “Connect API”
+3. 切换到“Service Account”，点击“创建”
+4. 类型选择“开发者级”，角色选择“APP管理员”
+5. 创建完成后，浏览器会自动下载 `******private.json` 凭证文件，请妥善保管
+6. 在“小篆传包”的华为配置中选择该 JSON 文件，无需再填写客户端ID和密钥
+
+> 仍兼容旧的 API 客户端方式：项目使用默认 N/A，角色选择“APP管理员”，然后填写客户端ID和密钥。
 
 #### 2.2 小米
 
@@ -100,4 +102,3 @@ https://developer.honor.com/cn
 3. 选择左边的“凭证”
 4. 点击右边的“申请凭证”
 5. 复制“Client_id”和“密钥” 填写相关参数到“小篆传包”APP中
-

@@ -41,6 +41,18 @@ abstract class ChannelTask {
         return paramDefine + fileName
     }
 
+    /**
+     * 校验渠道参数。渠道可以重写此方法，以支持多种凭证方式等条件校验。
+     *
+     * @return 校验失败时返回面向用户的错误信息，成功时返回 null。
+     */
+    open fun validateParams(params: Map<String, String>): String? {
+        val missingParam = getParams().firstOrNull { param ->
+            param.required && params[param.name].isNullOrBlank()
+        }
+        return missingParam?.let { "参数 ${it.name} 未填写" }
+    }
+
     @kotlin.jvm.Throws
     suspend fun startUpload(apkFile: File, versionParams: VersionParams) {
         AppLogger.info(channelName, "开始提交新版本")
@@ -100,7 +112,10 @@ abstract class ChannelTask {
         /**
          * 参数类型
          */
-        val type: ParmaType = ParmaType.Text
+        val type: ParmaType = ParmaType.Text,
+
+        /** 是否必须填写 */
+        val required: Boolean = true
     )
 
     /**
@@ -116,7 +131,10 @@ abstract class ChannelTask {
          * 纯文字类型的文件
          * @param fileExtension 允许的文件扩展名
          */
-        data class TextFile(val fileExtension: String) : ParmaType()
+        data class TextFile(
+            val fileExtension: String,
+            val sensitive: Boolean = false
+        ) : ParmaType()
     }
 
 

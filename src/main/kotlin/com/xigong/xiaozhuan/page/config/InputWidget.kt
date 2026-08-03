@@ -73,7 +73,11 @@ fun TextFileRaw(
         val textSize = 14.sp
 
         OutlinedTextField(
-            value = value ?: "",
+            value = when {
+                value.isNullOrBlank() -> ""
+                textFile.sensitive -> "已加载凭证文件（内容已隐藏）"
+                else -> value
+            },
             onValueChange = { },
             textStyle = TextStyle(fontSize = textSize),
             colors = TextFieldDefaults.outlinedTextFieldColors(
@@ -144,4 +148,3 @@ private fun ParamInputPreview() {
         CheckboxRow(name = "急速模式", check = true) {}
     }
 }
-

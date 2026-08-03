@@ -37,7 +37,7 @@ internal interface HuaweiConnectApi {
      */
     @GET("api/publish/v2/appid-list")
     suspend fun getAppId(
-        @Header("client_id") clientId: String,
+        @Header("client_id") clientId: String?,
         @Header("Authorization") token: String,
         @Query("packageName") packageName: String,
     ): HWAppIdResp
@@ -47,7 +47,7 @@ internal interface HuaweiConnectApi {
      */
     @GET("api/publish/v2/app-info")
     suspend fun getAppInfo(
-        @Header("client_id") clientId: String,
+        @Header("client_id") clientId: String?,
         @Header("Authorization") token: String,
         @Query("appId") appId: String,
     ): HWAppInfoResp
@@ -57,7 +57,7 @@ internal interface HuaweiConnectApi {
      */
     @GET("api/publish/v2/upload-url/for-obs")
     suspend fun getUploadUrl(
-        @Header("client_id") clientId: String,
+        @Header("client_id") clientId: String?,
         @Header("Authorization") token: String,
         @Query("appId") appId: String,
         @Query("fileName") fileName: String,
@@ -69,7 +69,7 @@ internal interface HuaweiConnectApi {
      */
     @PUT("api/publish/v2/app-file-info")
     suspend fun bindApkFile(
-        @Header("client_id") clientId: String,
+        @Header("client_id") clientId: String?,
         @Header("Authorization") token: String,
         @Query("appId") appId: String,
         @Body params: HWRefreshApk
@@ -80,7 +80,7 @@ internal interface HuaweiConnectApi {
      */
     @GET("api/publish/v2/package/compile/status")
     suspend fun getApkCompileState(
-        @Header("client_id") clientId: String,
+        @Header("client_id") clientId: String?,
         @Header("Authorization") token: String,
         @Query("appId") appId: String,
         @Query("pkgIds") pkgIds: String,
@@ -92,7 +92,7 @@ internal interface HuaweiConnectApi {
      */
     @PUT("api/publish/v2/app-language-info")
     suspend fun updateVersionDesc(
-        @Header("client_id") clientId: String,
+        @Header("client_id") clientId: String?,
         @Header("Authorization") token: String,
         @Query("appId") appId: String,
         @Body
@@ -105,7 +105,7 @@ internal interface HuaweiConnectApi {
      */
     @POST("api/publish/v2/app-submit")
     suspend fun submit(
-        @Header("client_id") clientId: String,
+        @Header("client_id") clientId: String?,
         @Header("Authorization") token: String,
         @Query("appId") appId: String,
         /**

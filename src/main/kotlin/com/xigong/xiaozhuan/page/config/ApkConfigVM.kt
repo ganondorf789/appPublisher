@@ -53,8 +53,11 @@ class ApkConfigVM(
         }
         for (channel in apkConfig.channels) {
             if (!channel.enable) continue
-            if (channel.params.any { it.value.isEmpty() }) {
-                Toast.show("${channel.name}渠道,参数未填充完整")
+            val task = ChannelRegistry.getChannel(channel.name)
+            val params = channel.params.associate { it.name to it.value }
+            val error = task?.validateParams(params)
+            if (error != null) {
+                Toast.show("${channel.name}渠道：$error")
                 return false
             }
         }
@@ -63,7 +66,10 @@ class ApkConfigVM(
             return false
         }
         AppLogger.info(LOG_TAG, "保存配置:${apkConfig.applicationId}")
-        AppLogger.debug(LOG_TAG, "保存配置:${apkConfig}")
+        AppLogger.debug(
+            LOG_TAG,
+            "保存配置:applicationId=${apkConfig.applicationId},channels=${apkConfig.channels.map { it.name }}"
+        )
         try {
             // 先删除原来的，避免修改了包名，导致有两个配置
             configDao.removeConfig(appId ?: "")

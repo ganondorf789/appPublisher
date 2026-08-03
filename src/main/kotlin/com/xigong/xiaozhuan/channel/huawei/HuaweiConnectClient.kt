@@ -13,14 +13,13 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import kotlin.time.Duration.Companion.seconds
 
-class HuaweiConnectClient {
+internal class HuaweiConnectClient {
 
     private val connectApi = HuaweiConnectApi()
 
     /**
      * @param file apk文件
-     * @param clientId 接口参数
-     * @param clientSecret 接口参数
+     * @param auth Service Account 或旧 API 客户端凭证
      * @param updateDesc 更新描述
      * @param progressChange 上传进度回调
      */
@@ -28,13 +27,13 @@ class HuaweiConnectClient {
     suspend fun uploadApk(
         file: File,
         apkInfo: ApkInfo,
-        clientId: String,
-        clientSecret: String,
+        auth: HuaweiAuth,
         versionParams: VersionParams,
         progressChange: ProgressChange
     ): Unit = AppLogger.action(LOG_TAG, "提交新版本") {
-        val rawToken = getToken(clientId, clientSecret)
-        val token = "Bearer $rawToken"
+        val requestAuth = getRequestAuth(auth)
+        val clientId = requestAuth.clientId
+        val token = requestAuth.authorization
         val appId = getAppId(clientId, token, apkInfo.applicationId)
         val uploadUrl = getUploadUrl(clientId, token, appId, file)
         uploadFile(file, uploadUrl, progressChange)
@@ -50,14 +49,29 @@ class HuaweiConnectClient {
      */
     @Throws
     suspend fun getAppInfo(
-        clientId: String, clientSecret: String, applicationId: String
+        auth: HuaweiAuth, applicationId: String
     ): HWAppInfoResp.AppInfo = AppLogger.action(LOG_TAG, "获取App信息") {
-        val rawToken = getToken(clientId, clientSecret)
-        val token = "Bearer $rawToken"
+        val requestAuth = getRequestAuth(auth)
+        val clientId = requestAuth.clientId
+        val token = requestAuth.authorization
         val appId = getAppId(clientId, token, applicationId)
         val appInfo = connectApi.getAppInfo(clientId, token, appId)
         appInfo.result.throwOnFail("获取App信息")
         appInfo.appInfo
+    }
+
+    private suspend fun getRequestAuth(auth: HuaweiAuth): HuaweiRequestAuth {
+        return when (auth) {
+            is HuaweiAuth.ServiceAccount -> HuaweiRequestAuth(
+                clientId = null,
+                authorization = "Bearer ${HuaweiServiceAccountJwt(auth.credential).create()}"
+            )
+
+            is HuaweiAuth.ApiClient -> HuaweiRequestAuth(
+                clientId = auth.clientId,
+                authorization = "Bearer ${getToken(auth.clientId, auth.clientSecret)}"
+            )
+        }
     }
 
 
@@ -76,7 +90,7 @@ class HuaweiConnectClient {
      * 获取AppId
      */
     private suspend fun getAppId(
-        clientId: String, token: String, applicationId: String
+        clientId: String?, token: String, applicationId: String
     ): String = AppLogger.action(LOG_TAG, "获取AppId") {
         val result = connectApi.getAppId(clientId, token, applicationId)
         result.result.throwOnFail("获取AppId")
@@ -89,7 +103,7 @@ class HuaweiConnectClient {
      * 获取Apk上传地址
      */
     private suspend fun getUploadUrl(
-        clientId: String,
+        clientId: String?,
         token: String,
         appId: String,
         file: File,
@@ -114,7 +128,7 @@ class HuaweiConnectClient {
      * 刷新Apk文件
      */
     private suspend fun bindApk(
-        clientId: String,
+        clientId: String?,
         token: String,
         appId: String,
         file: File,
@@ -132,7 +146,7 @@ class HuaweiConnectClient {
      * 等待Apk编译完成
      */
     private suspend fun waitApkReady(
-        clientId: String,
+        clientId: String?,
         token: String,
         appId: String,
         file: HWBindFileResp,
@@ -156,7 +170,7 @@ class HuaweiConnectClient {
      * 修改新版本更新描述
      */
     private suspend fun modifyUpdateDesc(
-        clientId: String,
+        clientId: String?,
         token: String,
         appId: String,
         updateDesc: String
@@ -170,7 +184,7 @@ class HuaweiConnectClient {
      * 提交审核
      */
     private suspend fun submit(
-        clientId: String,
+        clientId: String?,
         token: String,
         appId: String,
         onlineTime: Long,

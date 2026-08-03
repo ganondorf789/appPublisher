@@ -4,6 +4,8 @@ import com.xigong.xiaozhuan.AppPath
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermission
 
 private val instance by lazy { ApkConfigDaoImpl() }
 fun ApkConfigDao(): ApkConfigDao {
@@ -79,6 +81,14 @@ private class ApkConfigDaoImpl : ApkConfigDao {
         val json = jsonAdapter.toJson(apkConfig)
         file.parentFile?.mkdirs()
         file.writeText(json, charset = Charsets.UTF_8)
+        try {
+            Files.setPosixFilePermissions(
+                file.toPath(),
+                setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE)
+            )
+        } catch (_: UnsupportedOperationException) {
+            // Windows 等不支持 POSIX 权限的平台由操作系统管理文件权限。
+        }
     }
 
 
